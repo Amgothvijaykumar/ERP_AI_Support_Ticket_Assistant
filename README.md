@@ -189,7 +189,16 @@ The CLI uses Python 3.10+ and the standard library; no package installation is r
    python -m solution index --tickets data/tickets/past_tickets.json
    ```
 
-3. Use the `predict`, `evaluate`, and `view` commands exactly as shown in [`docs/BUILD.md`](docs/BUILD.md). To evaluate without a key, the CLI uses a local fallback and logs that choice; those results do not measure Groq model quality.
-4. Run the focused tests with `python -m unittest discover -s tests`.
+3. To try the prediction and viewer commands with one sample ticket, create a JSONL input from the practice ticket's `input` field. This does not add practice tickets to the knowledge index:
+
+   ```bash
+   python -c 'import json; tickets=json.load(open("data/tickets/practice_tickets.json")); print(json.dumps(next(t["input"] for t in tickets if t["input"]["ticket_id"]=="T-20003")))' > my_tickets.jsonl
+   python -m solution predict --input my_tickets.jsonl --output predictions.jsonl
+   python -m solution view --predictions predictions.jsonl --ticket-id T-20003 --role client
+   python -m solution view --predictions predictions.jsonl --ticket-id T-20003 --role developer --user dev_17 --assigned-to dev_17
+   ```
+
+4. Run the full evaluation with `python -m solution evaluate --gold data/tickets/practice_tickets.json --out submission/metrics.json`. The `predict`, `evaluate`, and `view` commands and their options are also documented in [`docs/BUILD.md`](docs/BUILD.md). Without a key, the CLI uses a local fallback and logs that choice; those results do not measure Groq model quality.
+5. Run the focused tests with `python -m unittest discover -s tests`.
 
 Prediction JSONL files contain restricted developer-fix fields. Store and distribute them only to authorized staff; use the `view` command to apply the assignment's role and assignee filtering. A command-line filter is not a substitute for authenticated server-side access control in a deployed service.
