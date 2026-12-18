@@ -35,8 +35,40 @@ p95_latency_seconds: 0.0      # 95% of tickets complete within this many seconds
      Then, in numbered steps, follow ONE ticket from practice_tickets.json (name its ID) through your system.
      State in one line why you chose this flow over a simpler one. -->
 ```mermaid
-flowchart LR
-  A[New ticket] --> B[...]
+flowchart TD
+    A["python -m solution"] --> B["CLI (cli.py)"]
+
+    B -->|index| C["retrieval.py"]
+    C --> D[("knowledge.json")]
+
+    B -->|predict| E["Read Ticket JSONL"]
+    E --> F["Load Knowledge Index"]
+    D --> F
+
+    F --> G["Lexical Retrieval"]
+    G --> H["Groq Analysis"]
+    H --> I["Local Decision Logic"]
+
+    I --> J["Safe Solution"]
+    I --> K["Technical Fix"]
+
+    J --> L["Prediction JSONL"]
+    K --> L
+
+    B -->|view| M["Viewer Filtering"]
+    L --> M
+    M --> N["Filtered Output"]
+
+    B -->|evaluate| O["Metrics JSON"]
+
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef process fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef output fill:#dcfce7,stroke:#16a34a,color:#14532d
+
+    class A,E,D input
+    class B,C,F,G,H,I,M process
+    class J,K,L,N,O output
+    
 ```
 
 ## 3. How it decides
@@ -63,11 +95,11 @@ flowchart LR
      "Evidence" = a number from testing, or a real ticket ID where the technique made a difference. -->
 | Technique | Simpler option | Why I chose it | Evidence |
 |---|---|---|---|
-| Lexical ranking and error-code boost | Basic keyword matching | [Your explanation] | [Test result / ticket ID] |
-| Groq classification | Rule-based classification | [Your explanation] | [Test result / ticket ID] |
-| Separate technical field and viewer filter | Single solution field | [Your explanation] | [Test result / ticket ID] |
-| Repeatable local JSON index | Manual source lookup | [Your explanation] | [Test result / file name] |
-| Schema-checked evaluation | Manual evaluation | [Your explanation] | [Actual evaluation result] |
+| Lexical ranking and error-code boost | Basic keyword matching | [Explain your design choice] | T-20002, T-10038; citation hit rate: 1.0000 |
+| Groq classification | Rule-based classification | [Explain your design choice] | Solvability accuracy: 0.9500; clarity F1: 0.5263; routing F1: 0.8889 |
+| Separate technical field and viewer filter | Single solution field | [Explain your design choice] | `test_technical_fix_is_only_returned_to_assigned_developer`; T-20003, T-10043 |
+| Repeatable local JSON index | Manual source lookup | [Explain your design choice] | 65 sources; identical SHA-256 hashes across two indexing runs |
+| Schema-checked evaluation | Manual evaluation | [Explain your design choice] | 20 practice tickets; `metrics.json` passed schema validation |
 ## 6. Results
 <!-- [max 200 words, not counting the table]
      First, the table. The numbers must be EXACTLY the same as in metrics.json. -->
